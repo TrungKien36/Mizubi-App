@@ -1,0 +1,45 @@
+name: Build Mizubi iOS IPA (Unsigned for Sideloadly / AltStore)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Dart dependencies
+        run: flutter pub get
+
+      - name: Run Flutter tests
+        run: flutter test
+
+      - name: Build iOS Release (no codesign)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned .ipa
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/Runner.app
+          zip -r Mizubi-v1.1.0-unsigned.ipa Payload
+          ls -lh Mizubi-v1.1.0-unsigned.ipa
+
+      - name: Upload Mizubi iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mizubi-iOS-IPA
+          path: Mizubi-v1.1.0-unsigned.ipa
+          retention-days: 30

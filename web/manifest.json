@@ -1,0 +1,35 @@
+{
+    "name": "Mizubi",
+    "short_name": "Mizubi",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#F4EDE1",
+    "theme_color": "#F4EDE1",
+    "description": "Mizubi — Ứng dụng nhắc uống nước, nghỉ mắt 20-20-20 và Gacha Chibi văn phòng.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
