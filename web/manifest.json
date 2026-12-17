@@ -1,11 +1,11 @@
 {
-    "name": "Mizubi",
+    "name": "Mizubi - Uống Nước & Chibi",
     "short_name": "Mizubi",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#F4EDE1",
-    "theme_color": "#F4EDE1",
-    "description": "Mizubi — Ứng dụng nhắc uống nước, nghỉ mắt 20-20-20 và Gacha Chibi văn phòng.",
+    "background_color": "#29324A",
+    "theme_color": "#29324A",
+    "description": "Ứng dụng nhắc uống nước, nghỉ mắt 20-20-20 và Chibi Gacha 0đ hoàn toàn offline.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

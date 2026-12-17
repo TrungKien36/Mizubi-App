@@ -46,10 +46,3 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
-
-# Local build outputs & Figma exports (keep repo light for GitHub Actions iOS build)
-*.apk
-*.ipa
-*.zip
-figma_exports/
-flutter_01.png

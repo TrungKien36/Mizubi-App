@@ -1,5 +1,5 @@
-name: chibi_office_hydration
-description: Ứng dụng quản lý uống nước & nghỉ mắt phong cách chibi văn phòng kết hợp Gacha ngoại trang.
+name: mizubi_app
+description: Mizubi - Ứng dụng nhắc uống nước & nghỉ mắt 20-20-20 kết hợp Chibi Gacha thuần Flutter (100% Offline).
 publish_to: 'none'
 version: 1.1.0+2
 
@@ -10,9 +10,6 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # Quản lý state theo mô hình MVC
-  provider: ^6.1.2
-
   # Lưu trữ dữ liệu cục bộ 100% Offline
   shared_preferences: ^2.3.2
 
@@ -20,11 +17,8 @@ dependencies:
   flutter_local_notifications: ^17.2.3
   timezone: ^0.9.4
 
-  # Vẽ biểu đồ cột thống kê lượng nước 7 ngày
+  # Biểu đồ cột thống kê lượng nước 7 ngày / 1 tháng / 3 tháng
   fl_chart: ^0.69.0
-
-  # Giao diện phông chữ hiện đại (Material 3)
-  google_fonts: ^6.2.1
 
 dev_dependencies:
   flutter_test:
@@ -36,3 +30,4 @@ flutter:
 
   assets:
     - assets/icon/mizubi_logo.png
+    - assets/images/desks/
