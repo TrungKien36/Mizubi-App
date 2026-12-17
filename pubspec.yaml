@@ -1,7 +1,7 @@
 name: mizubi_app
 description: Mizubi - Ứng dụng nhắc uống nước & nghỉ mắt 20-20-20 kết hợp Chibi Gacha thuần Flutter (100% Offline).
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.0.0+1
 
 environment:
   sdk: '>=3.2.0 <4.0.0'

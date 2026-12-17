@@ -186,7 +186,7 @@ class _NotificationScheduleScreenState
                 ),
               ),
               const SizedBox(height: 12),
-              _buildPermissionAndTestCard(context, controller),
+              _buildPermissionStatusCard(context, controller),
               const SizedBox(height: 16),
               Text(
                 'Bật / tắt từng mốc nhắc (${profile.wakeUpHour.toString().padLeft(2, '0')}:00 – ${profile.sleepHour.toString().padLeft(2, '0')}:00)',
@@ -350,7 +350,7 @@ class _NotificationScheduleScreenState
     );
   }
 
-  Widget _buildPermissionAndTestCard(
+  Widget _buildPermissionStatusCard(
     BuildContext context,
     MizubiAppState controller,
   ) {
@@ -358,6 +358,7 @@ class _NotificationScheduleScreenState
     final notifOk = status?.notificationsEnabled ?? true;
     final exactOk = status?.exactAlarmsEnabled ?? true;
     final pending = status?.pendingCount ?? 0;
+    final lastError = status?.lastError;
 
     return Card(
       child: Padding(
@@ -394,7 +395,7 @@ class _NotificationScheduleScreenState
               !notifOk
                   ? 'Hãy bấm "Cấp quyền" để Mizubi có thể nhắc bạn uống nước.'
                   : (exactOk
-                      ? 'Hẹn giờ chính xác đã bật • Trên Xiaomi/Samsung/Oppo nên đặt Pin ở mức Không hạn chế.'
+                      ? 'Hẹn giờ chính xác đã bật • Trên Xiaomi/Redmi/Vivo/Oppo/Samsung nên đặt Pin ở mức Không hạn chế.'
                       : 'Chưa bật quyền Báo thức & lời nhắc — máy có thể gửi trễ giờ. Bấm "Bật đúng giờ" để khắc phục.'),
               style: const TextStyle(
                 fontSize: 11.5,
@@ -402,81 +403,39 @@ class _NotificationScheduleScreenState
                 height: 1.35,
               ),
             ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (!notifOk || !exactOk)
-                  FilledButton.icon(
-                    onPressed: () async {
-                      await controller.requestNotificationPermissions(
-                        requestExactAlarm: true,
-                      );
-                      await _refreshPermissionStatus();
-                    },
-                    icon: const Icon(Icons.lock_open_rounded, size: 17),
-                    label: Text(!notifOk ? 'Cấp quyền' : 'Bật đúng giờ'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.brickRed,
-                      foregroundColor: AppColors.warmPaper,
-                      minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                    ),
-                  ),
-                OutlinedButton.icon(
+            if (lastError != null && lastError.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                lastError,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.brickRed,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            if (!notifOk || !exactOk) ...[
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: FilledButton.icon(
                   onPressed: () async {
-                    final ok = await controller.sendTestNotification();
+                    await controller.requestNotificationPermissions(
+                      requestExactAlarm: true,
+                    );
                     await _refreshPermissionStatus();
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          backgroundColor:
-                              ok ? AppColors.successSage : AppColors.brickRed,
-                          content: Text(
-                            ok
-                                ? 'Đã gửi thông báo thử ngay! Hãy kéo thanh trạng thái xuống kiểm tra.'
-                                : 'Chưa gửi được — vui lòng cấp quyền thông báo trong Cài đặt máy.',
-                          ),
-                        ),
-                      );
-                    }
                   },
-                  icon: const Icon(Icons.send_rounded, size: 16),
-                  label: const Text('Thử ngay'),
-                  style: OutlinedButton.styleFrom(
+                  icon: const Icon(Icons.lock_open_rounded, size: 17),
+                  label: Text(!notifOk ? 'Cấp quyền' : 'Bật đúng giờ'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.brickRed,
+                    foregroundColor: AppColors.warmPaper,
                     minimumSize: const Size(0, 40),
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                   ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: () async {
-                    final ok =
-                        await controller.sendTestNotification(delayed: true);
-                    await _refreshPermissionStatus();
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          backgroundColor:
-                              ok ? AppColors.inkBlue : AppColors.brickRed,
-                          content: Text(
-                            ok
-                                ? 'Đã hẹn thông báo thử sau 5 giây! Bạn có thể bấm Home ra ngoài để kiểm tra.'
-                                : 'Chưa hẹn được — vui lòng cấp quyền thông báo và báo thức.',
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.timer_outlined, size: 16),
-                  label: const Text('Hẹn thử 5s'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 40),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ],
         ),
       ),

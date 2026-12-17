@@ -1422,9 +1422,6 @@ class MizubiAppState extends State<MizubiApp> {
     return granted;
   }
 
-  Future<bool> sendTestNotification({bool delayed = false}) =>
-      _notifier.sendTestNotification(delayed: delayed);
-
   Future<void> updateNotificationSchedule({
     required List<int> disabledHours,
     required bool eyeRestReminderEnabled,

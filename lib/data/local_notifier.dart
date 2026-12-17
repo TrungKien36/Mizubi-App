@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -8,11 +9,13 @@ class NotificationPermissionStatus {
   final bool notificationsEnabled;
   final bool exactAlarmsEnabled;
   final int pendingCount;
+  final String? lastError;
 
   const NotificationPermissionStatus({
     required this.notificationsEnabled,
     required this.exactAlarmsEnabled,
     required this.pendingCount,
+    this.lastError,
   });
 }
 
@@ -25,14 +28,23 @@ class LocalNotifier {
   static const String _channelName = 'Nhắc uống nước định kỳ';
   static const String _channelDescription =
       'Thông báo nhắc uống nước và nghỉ mắt theo khung giờ làm việc';
-  static const String _smallIconName = '@drawable/ic_stat_mizubi';
-  static const int _testInstantNotificationId = 999001;
-  static const int _testScheduledNotificationId = 999002;
-  static const int _testDelaySeconds = 5;
+  static const String _smallIconName = 'ic_stat_mizubi';
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _isInitialized = false;
+  String? _lastError;
+
+  String _formatError(Object error) {
+    if (error is PlatformException) {
+      final msg = error.message;
+      if (msg != null && msg.isNotEmpty) {
+        return '${error.code}: $msg';
+      }
+      return error.code;
+    }
+    return error.toString();
+  }
 
   static int buildSlotNotificationId(DateTime slotTime) {
     return slotTime.month * ScheduleConstants.notificationIdMonthFactor +
@@ -150,10 +162,16 @@ class LocalNotifier {
           enableVibration: true,
         ),
       );
-      await androidPlugin?.requestNotificationsPermission();
+      final alreadyEnabled =
+          await androidPlugin?.areNotificationsEnabled() ?? false;
+      if (!alreadyEnabled) {
+        await androidPlugin?.requestNotificationsPermission();
+      }
 
+      _lastError = null;
       _isInitialized = true;
     } catch (e) {
+      _lastError = 'Khởi tạo thông báo lỗi (${_formatError(e)})';
       debugPrint('Không thể khởi tạo LocalNotifier: $e');
     }
   }
@@ -164,8 +182,11 @@ class LocalNotifier {
     try {
       final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>();
-      final granted =
-          await androidPlugin?.requestNotificationsPermission() ?? true;
+      bool granted = await androidPlugin?.areNotificationsEnabled() ?? true;
+      if (!granted) {
+        granted =
+            await androidPlugin?.requestNotificationsPermission() ?? false;
+      }
       if (requestExactAlarm) {
         final canExact =
             await androidPlugin?.canScheduleExactNotifications() ?? false;
@@ -175,6 +196,7 @@ class LocalNotifier {
       }
       return granted;
     } catch (e) {
+      _lastError = 'Lỗi xin quyền thông báo (${_formatError(e)})';
       debugPrint('Lỗi khi xin quyền thông báo: $e');
       return false;
     }
@@ -200,58 +222,18 @@ class LocalNotifier {
         notificationsEnabled: enabled,
         exactAlarmsEnabled: exact,
         pendingCount: pending.length,
+        lastError: _lastError,
       );
     } catch (e) {
+      final msg = 'Lỗi kiểm tra trạng thái (${_formatError(e)})';
+      _lastError = msg;
       debugPrint('Lỗi khi kiểm tra trạng thái thông báo: $e');
-      return const NotificationPermissionStatus(
+      return NotificationPermissionStatus(
         notificationsEnabled: false,
         exactAlarmsEnabled: false,
         pendingCount: 0,
+        lastError: msg,
       );
-    }
-  }
-
-  Future<bool> sendTestNotification({bool delayed = false}) async {
-    if (kIsWeb) return false;
-    await init();
-    try {
-      final granted = await requestPermissions(requestExactAlarm: delayed);
-      if (!granted) return false;
-
-      if (!delayed) {
-        await _plugin.show(
-          _testInstantNotificationId,
-          'Mizubi • Thông báo hoạt động tốt! 💧',
-          'Chúc mừng! Máy bạn đã nhận được nhắc uống nước từ Mizubi.',
-          _defaultDetails,
-        );
-        return true;
-      }
-
-      final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
-      final canExact =
-          await androidPlugin?.canScheduleExactNotifications() ?? false;
-      final mode = canExact
-          ? AndroidScheduleMode.exactAllowWhileIdle
-          : AndroidScheduleMode.inexactAllowWhileIdle;
-      final target = tz.TZDateTime.now(tz.local)
-          .add(const Duration(seconds: _testDelaySeconds));
-
-      await _plugin.zonedSchedule(
-        _testScheduledNotificationId,
-        'Mizubi • Nhắc hẹn giờ thành công! 💧',
-        'Lịch nhắc tự động sau $_testDelaySeconds giây đã hoạt động bình thường trên máy bạn.',
-        target,
-        _defaultDetails,
-        androidScheduleMode: mode,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
-      );
-      return true;
-    } catch (e) {
-      debugPrint('Lỗi khi gửi thông báo thử: $e');
-      return false;
     }
   }
 
@@ -282,7 +264,9 @@ class LocalNotifier {
     Set<int> disabledHours = const {},
     bool includeEyeRestHint = true,
   }) async {
-    if (!_isInitialized || kIsWeb) return;
+    if (kIsWeb) return;
+    await init();
+    if (!_isInitialized) return;
 
     try {
       await _plugin.cancelAll();
@@ -331,7 +315,9 @@ class LocalNotifier {
               UILocalNotificationDateInterpretation.absoluteTime,
         );
       }
+      _lastError = null;
     } catch (e) {
+      _lastError = 'Lập lịch thông báo lỗi (${_formatError(e)})';
       debugPrint('Lỗi khi lập lịch thông báo: $e');
     }
   }

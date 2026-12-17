@@ -227,5 +227,5 @@ class ProfileDefaults {
 }
 
 class AppInfo {
-  static const String versionLabel = 'v1.1.0';
+  static const String versionLabel = 'v1.0.0';
 }
